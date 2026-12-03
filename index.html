@@ -46,7 +46,6 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-
   <button id="go">Unlock</button>
   <p id="err" role="alert"></p>
   <p class="note">Ask your Support Manager for the password. Tenant files are read on your own computer and never uploaded.</p>
-  <p class="note"><a href="/signatures/" style="color:#013F58;font-weight:600">Go to Signature Variations &rarr;</a></p>
  </div>
 </form>
 <script>
@@ -56,7 +55,7 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function open(key){
   const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(IV)},key,b64(DATA));
   const html=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  document.open();document.write(html);document.close();  try{const a=document.createElement('a');a.href='/signatures/';a.textContent='Signature Variations →';a.title='Open the signature tool';a.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#013F58;color:#fff;font:600 13px Poppins,system-ui,sans-serif;padding:8px 14px;border-radius:0 14px;text-decoration:none;box-shadow:0 2px 8px rgba(1,63,88,.25)';document.body.appendChild(a)}catch(e){}
+  document.open();document.write(html);document.close();  try{const put=()=>{if(document.getElementById('sigLink'))return;const all=[...document.querySelectorAll('button,a')],ref=all.find(x=>x.textContent.trim()==='Staff guide')||all.find(x=>x.textContent.trim()==='Lock');if(!ref)return;const b=document.createElement('button');b.type='button';b.id='sigLink';b.className=ref.className;b.textContent='Signature tool';b.title='Open Signature Variations';b.onclick=()=>{location.href='/signatures/'};ref.parentNode.insertBefore(b,ref)};put();new MutationObserver(put).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 }
 async function derive(pw,keep){
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
